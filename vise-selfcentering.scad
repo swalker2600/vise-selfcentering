@@ -111,8 +111,8 @@ if (part == "layout") {
     translate([ width/2 + 1, nutY, 0]) printNut(lefthand = true);
     translate([-width/2 - 1, nutY, 0]) printNut(lefthand = false);
 
-    translate([width*2 + dia, -height/2 - 5, 0]) printEndCap(knobside = true);
-    translate([width*2 + dia,  height/2 + 5, 0]) printEndCap(knobside = false);
+    translate([width*2 + dia, -height/2 - 5, 0]) printEndCap(knobside = false);
+    translate([width*2 + dia,  height/2 + 5, 0]) printEndCap(knobside = true);
 
     translate([0, -length/2 - dia, 0]) viseKnob();
 
@@ -152,10 +152,10 @@ module printNut(lefthand = true) {
 module printEndCap(knobside = true) {
     translate([0, 0, capThick/2])
         if (knobside)
-            rotate([0, 180, 0])
-                endCaps(hood = false, knobside = true);
+            endCaps(hood = false, knobside = true);
         else
-            endCaps(hood = false, knobside = false);
+            rotate([0, 180, 0])
+                endCaps(hood = false, knobside = false);
 }
 
 // The screw is cut in half along its length and both halves print flat side down.
@@ -195,13 +195,15 @@ module assembly() {
         rotate([180, 0, 0])
             viseNut(true);
 
+    // far end: blind pocket faces in to hold the end of the screw
     translate([0, -length/2 - 5.1 - explode, height/2])
-        rotate([90, 180, 0])
-            endCaps(hood = false, knobside = true);
+        rotate([-90, 0, 0])
+            endCaps(hood = false, knobside = false);
 
+    // knob end: the screw's hex drive passes through to the knob
     translate([0, length/2 + 5.1 + explode, height/2])
         rotate([90, 180, 180])
-            endCaps(hood = false, knobside = false);
+            endCaps(hood = false, knobside = true);
 
     translate([0, 0, explode])
         rotate([0, 180, 0])
@@ -354,12 +356,15 @@ module endCaps(hood = true, knobside = true) {
                 rotate([90, 0, 0])
                     cylinder(h = 3.1, d = 6, center = true);
 
+        // The screw hole is through on the knob side and a blind pocket on the
+        // far side. Countersinks are on the outside face (-z for the knob cap,
+        // +z for the far cap).
         if (knobside)
-            translate([0, 0, 3])
-                bodyHoles(throughHole = true, length = 16.1);
-        else
             translate([0, 0, -3])
                 bodyHoles(throughHole = false, length = 16.1);
+        else
+            translate([0, 0, 3])
+                bodyHoles(throughHole = true, length = 16.1);
 
         if (hood)
             translate([0, -height/2 - 5, -8])
