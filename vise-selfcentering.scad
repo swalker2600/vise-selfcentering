@@ -38,7 +38,7 @@ include <BOSL2/screws.scad>
 
 // What to render:
 //   "layout"      all parts laid out for printing
-//   "assembly"    the vise put together (preview only)
+//   "assembly"    the vise put together (preview only), see explode
 //   "body"        vise body
 //   "nut_left"    jaw with the left-hand thread
 //   "nut_right"   jaw with the right-hand thread
@@ -51,6 +51,7 @@ part = "layout";
 
 wirejaws = false;   // add the wire jaw add-ons to the "layout" plate
 debug    = false;   // echo derived sizes and ghost the screw end bearings
+explode  = 0;       // "assembly" only: spread the parts apart by this many mm (try 30)
 
 $fn = 90;
 
@@ -181,30 +182,33 @@ module printWireJaws() {
     translate([-width/2 - 5, 170, 13/2]) wirejaws();
 }
 
+// With explode > 0 the screw lifts out of the body, the jaws lift above the
+// screw and spread apart, and the end caps and knob move out along the screw.
 module assembly() {
     printBody();
 
-    translate([0, pitch*2, height/2])
+    translate([0, pitch*2 + explode/2, height/2 + explode*2])
         rotate([180, 0, 180])
             viseNut();
 
-    translate([0, -pitch*2, height/2])
+    translate([0, -pitch*2 - explode/2, height/2 + explode*2])
         rotate([180, 0, 0])
             viseNut(true);
 
-    translate([0, -length/2 - 5.1, height/2])
+    translate([0, -length/2 - 5.1 - explode, height/2])
         rotate([90, 180, 0])
             endCaps(hood = false, knobside = true);
 
-    translate([0, length/2 + 5.1, height/2])
+    translate([0, length/2 + 5.1 + explode, height/2])
         rotate([90, 180, 180])
             endCaps(hood = false, knobside = false);
 
-    rotate([0, 180, 0])
-        translate([0, 0, -height/2])
-            viseScrew();
+    translate([0, 0, explode])
+        rotate([0, 180, 0])
+            translate([0, 0, -height/2])
+                viseScrew();
 
-    translate([0, length/2 + 20 + 11, height/2])
+    translate([0, length/2 + 20 + 11 + explode*2, height/2 + explode])
         rotate([0, 90, -90])
             viseKnob();
 }

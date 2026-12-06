@@ -6,6 +6,8 @@ in or out together on one drive screw, so the work always stays centered.
 It is great for holding small circuit boards, microcontrollers and power
 connectors while soldering, and being plastic it won't short anything out.
 
+![Exploded view](images/exploded.png)
+
 ## Requirements
 
 - [OpenSCAD](https://openscad.org/)
@@ -18,7 +20,7 @@ Open `vise-selfcentering.scad`, set `part`, render and export.
 | `part` | Output |
 |---|---|
 | `"layout"` | All parts laid out for printing (default) |
-| `"assembly"` | Preview of the assembled vise |
+| `"assembly"` | Preview of the assembled vise (set `explode`, e.g. 30, for an exploded view) |
 | `"body"` | Vise body with the dovetail slot |
 | `"nut_left"`, `"nut_right"` | The two jaws (left-hand and right-hand thread) |
 | `"endcap_knob"` | End cap on the knob side (through hole) |
