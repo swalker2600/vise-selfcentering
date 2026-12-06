@@ -1,0 +1,51 @@
+# vise-selfcentering
+
+A configurable, 3D-printable self-centering vise in OpenSCAD. Both jaws move
+in or out together on one drive screw, so the work always stays centered.
+
+It is great for holding small circuit boards, microcontrollers and power
+connectors while soldering, and being plastic it won't short anything out.
+
+## Requirements
+
+- [OpenSCAD](https://openscad.org/)
+- [BOSL2](https://github.com/BelfrySCAD/BOSL2) (for the acme threads)
+
+## Usage
+
+Open `vise-selfcentering.scad`, set `part`, render and export.
+
+| `part` | Output |
+|---|---|
+| `"layout"` | All parts laid out for printing (default) |
+| `"assembly"` | Preview of the assembled vise |
+| `"body"` | Vise body with the dovetail slot |
+| `"nut_left"`, `"nut_right"` | The two jaws (left-hand and right-hand thread) |
+| `"endcap_knob"` | End cap on the knob side (through hole) |
+| `"endcap_back"` | End cap on the far side (blind hole) |
+| `"screw"` | Both halves of the drive screw |
+| `"knob"` | Push-on knob |
+| `"wirejaws"` | Optional add-on jaws for holding wires |
+
+Set `wirejaws = true` to add the wire jaws to the `"layout"` plate.
+
+The main settings are `length` (jaw travel), `width`, the screw `dia`,
+`pitch` and `starts`, and the dovetail wedge sizes `wHeight`, `wW1` and `wW2`,
+which also set the overall height.
+
+## Design
+
+- **Drive screw:** the overlap of a left-hand and a right-hand acme thread.
+  One jaw has a left-hand thread and the other a right-hand thread, so turning
+  the screw moves them in opposite directions.
+- **Printed flat:** the screw prints in two halves, flat side down, which is
+  much stronger than a screw printed vertically. No glue is needed: hold the
+  halves together while you thread the jaws on. The end caps and jaws keep it
+  together.
+- **Dovetail slide:** the jaws ride in a dovetail slot in the body.
+- **Assembly:** the end caps fasten to the body with 4 or 6 M3x25 screws. The
+  tapered knob pushes onto the hex end of the screw.
+
+## License
+
+GNU GPL v3, see [LICENSE](LICENSE).
