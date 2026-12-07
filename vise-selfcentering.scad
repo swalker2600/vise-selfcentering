@@ -43,9 +43,9 @@ include <BOSL2/screws.scad>
 //   "nut_left"    jaw with the left-hand thread
 //   "nut_right"   jaw with the right-hand thread
 //   "endcap_knob" end cap on the knob side (through hole for the screw)
-//   "endcap_back" end cap on the far side (blind hole)
+//   "endcap_back" end cap on the far side (blind hole, or through hole with doubleKnob)
 //   "screw"       both halves of the drive screw
-//   "knob"        push-on knob
+//   "knob"        push-on knob (print two with doubleKnob)
 //   "wirejaws"    optional wire-holding jaw add-ons (both styles)
 part = "layout";
 
@@ -62,8 +62,10 @@ chamfer = 2;        // 45 degree chamfer on outside edges
 
 /* [Drive screw] */
 dia    = 16;        // diameter of the acme screw
-pitch  = 5;
+pitch  = 4;
 starts = 4;
+collarH = 2;        // collar on the knob end of the screw
+doubleKnob = false; // put a knob on both ends of the screw
 
 /* [Jaw slide (dovetail wedge)] */
 wHeight = 8;        // height of each wedge
@@ -111,10 +113,12 @@ if (part == "layout") {
     translate([ width/2 + 1, nutY, 0]) printNut(lefthand = true);
     translate([-width/2 - 1, nutY, 0]) printNut(lefthand = false);
 
-    translate([width*2 + dia, -height/2 - 5, 0]) printEndCap(knobside = false);
+    translate([width*2 + dia, -height/2 - 5, 0]) printEndCap(knobside = doubleKnob);
     translate([width*2 + dia,  height/2 + 5, 0]) printEndCap(knobside = true);
 
     translate([0, -length/2 - dia, 0]) viseKnob();
+    if (doubleKnob)
+        translate([height + 5, -length/2 - dia, 0]) viseKnob();
 
     printScrew();
 
@@ -128,7 +132,7 @@ else if (part == "body")        printBody();
 else if (part == "nut_left")    printNut(lefthand = true);
 else if (part == "nut_right")   printNut(lefthand = false);
 else if (part == "endcap_knob") printEndCap(knobside = true);
-else if (part == "endcap_back") printEndCap(knobside = false);
+else if (part == "endcap_back") printEndCap(knobside = doubleKnob);
 else if (part == "screw")       printScrew();
 else if (part == "knob")        viseKnob();
 else if (part == "wirejaws")    printWireJaws();
@@ -195,10 +199,11 @@ module assembly() {
         rotate([180, 0, 0])
             viseNut(true);
 
-    // far end: blind pocket faces in to hold the end of the screw
+    // far end: blind pocket faces in to hold the end of the screw,
+    // or a through hole for the second knob
     translate([0, -length/2 - 5.1 - explode, height/2])
         rotate([-90, 0, 0])
-            endCaps(hood = false, knobside = false);
+            endCaps(hood = false, knobside = doubleKnob);
 
     // knob end: the screw's hex drive passes through to the knob
     translate([0, length/2 + 5.1 + explode, height/2])
@@ -213,6 +218,11 @@ module assembly() {
     translate([0, length/2 + 20 + 11 + explode*2, height/2 + explode])
         rotate([0, 90, -90])
             viseKnob();
+
+    if (doubleKnob)
+        translate([0, -length/2 - 20 - 11 - explode*2, height/2 + explode])
+            rotate([0, 90, 90])
+                viseKnob();
 }
 
 // =============================================================================
@@ -281,36 +291,50 @@ module viseNut(lefthand = true) {
 }
 
 // The drive screw: the overlap of a left-hand and a right-hand thread,
-// with a hex drive on one end for the knob.
+// with a hex drive on one end for the knob (both ends with doubleKnob).
+// Along the screw axis (before the final rotate) the knob end is -z:
+//   hex drive | collar | threads centered between the end caps | far end
 module viseScrew() {
-    rotate([90, 90, 0])
-        union() {
-            translate([0, 0, -1])
-                intersection() {
-                    acme_threaded_rod(d = dia, l = length + 18, left_handed = true,
-                                      pitch = pitch, starts = starts, $fn = 72,
-                                      internal = false, bevel = false, blunt_start = true,
-                                      teardrop = false, end_len = 8);
-                    acme_threaded_rod(d = dia, l = length + 18, left_handed = false,
-                                      pitch = pitch, starts = starts, $fn = 72,
-                                      internal = false, bevel = false, blunt_start = true,
-                                      teardrop = false, end_len = 8);
-                }
+    threadLen = length - collarH*2;     // threads stop at the collar and the far cap
 
-            // collar on the knob end
-            translate([0, 0, -(length/2 - 1)])
-                cylinder(h = 2, d = dia + pitch/2, center = true);
-
-            if (debug)
-                %for (side = [-1, 1])
-                    translate([0, 0, side * (length/2 + 5)])
-                        cylinder(h = 10, d = dia + pitch/2 + 5, center = true);
+    rotate([90, 90, 0]) {
+        intersection() {
+            acme_threaded_rod(d = dia, l = threadLen, left_handed = true,
+                              pitch = pitch, starts = starts, $fn = 72,
+                              internal = false, bevel = false, blunt_start = true,
+                              teardrop = false);
+            acme_threaded_rod(d = dia, l = threadLen, left_handed = false,
+                              pitch = pitch, starts = starts, $fn = 72,
+                              internal = false, bevel = false, blunt_start = true,
+                              teardrop = false);
         }
 
-    // tapered hex drive for the knob
-    rotate([90, 90, 0])
-        translate([0, 0, -length/2 - 11])
-            cylinder(h = 22, d2 = shaftdia, d1 = shaftdia - 0.5, $fn = 6, center = true);
+        // unthreaded core (root diameter) out to the end caps,
+        // into the blind pocket on the far end when there is only one knob
+        farEnd = doubleKnob ? length/2 : length/2 + 8;
+        translate([0, 0, -length/2])
+            cylinder(h = length/2 + farEnd, d = shaftdia, $fn = 72);
+
+        // collar on the knob end, against the inside of the knob end cap
+        translate([0, 0, -length/2 + collarH/2])
+            cylinder(h = collarH, d = dia + pitch/2, center = true);
+
+        // tapered hex drive for the knob
+        hexDrive();
+        if (doubleKnob)
+            mirror([0, 0, 1])
+                hexDrive();
+
+        if (debug)
+            %for (side = [-1, 1])
+                translate([0, 0, side * (length/2 + 5)])
+                    cylinder(h = 10, d = dia + pitch/2 + 5, center = true);
+    }
+}
+
+module hexDrive() {
+    translate([0, 0, -length/2 - 11])
+        cylinder(h = 22, d2 = shaftdia, d1 = shaftdia - 0.5, $fn = 6, center = true);
 }
 
 module viseKnob() {

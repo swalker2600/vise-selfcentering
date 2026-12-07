@@ -24,12 +24,15 @@ Open `vise-selfcentering.scad`, set `part`, render and export.
 | `"body"` | Vise body with the dovetail slot |
 | `"nut_left"`, `"nut_right"` | The two jaws (left-hand and right-hand thread) |
 | `"endcap_knob"` | End cap on the knob side (through hole) |
-| `"endcap_back"` | End cap on the far side (blind hole) |
+| `"endcap_back"` | End cap on the far side (blind hole, or through hole with `doubleKnob`) |
 | `"screw"` | Both halves of the drive screw |
-| `"knob"` | Push-on knob |
+| `"knob"` | Push-on knob (print two with `doubleKnob`) |
 | `"wirejaws"` | Optional add-on jaws for holding wires |
 
 Set `wirejaws = true` to add the wire jaws to the `"layout"` plate.
+
+Set `doubleKnob = true` to put a knob on both ends of the screw. The far end
+cap then gets a through hole and the screw a second hex drive.
 
 The main settings are `length` (jaw travel), `width`, the screw `dia`,
 `pitch` and `starts`, and the dovetail wedge sizes `wHeight`, `wW1` and `wW2`,
