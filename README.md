@@ -6,7 +6,18 @@ in or out together on one drive screw, so the work always stays centered.
 It is great for holding small circuit boards, microcontrollers and power
 connectors while soldering, and being plastic it won't short anything out.
 
-![Exploded view](images/exploded.png)
+![Assembled vise](images/assembly.png)
+
+## Renders
+
+| | |
+|---|---|
+| ![Exploded view](images/exploded.png) | ![Print layout](images/print-layout.png) |
+| Exploded view (`part = "assembly"`, `explode = 30`) | Print layout (`part = "layout"`) |
+| ![Knob on both ends](images/double-knob.png) | ![Knob on both ends, exploded](images/double-knob-exploded.png) |
+| Knob on both ends (`doubleKnob = true`) | Knob on both ends, exploded |
+| ![Drive screw halves](images/screw.png) | ![Wire jaws](images/wire-jaws.png) |
+| Drive screw, printed as two flat halves (`part = "screw"`) | Wire jaw add-ons (`part = "wirejaws"`) |
 
 ## Requirements
 
